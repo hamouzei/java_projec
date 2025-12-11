@@ -127,6 +127,9 @@ public class MainWindow extends JFrame {
       Song s = playlist.getCurrent();
       top.songTitle.setText(s.getTitle());
 
+      // Set the artwork for the current song
+      setArtworkForCurrentSong(s);
+
       AudioInputStream stream = AudioSystem.getAudioInputStream(s.getFile());
       audio.play(stream);
 
@@ -140,6 +143,35 @@ public class MainWindow extends JFrame {
     }
   }
 
+  private void setArtworkForCurrentSong(Song song) {
+    File artworkFile = song.getArtworkFile();
+    if (artworkFile != null && artworkFile.exists()) {
+      try {
+        ImageIcon icon = new ImageIcon(artworkFile.getAbsolutePath());
+        // Scale the image to fit the album art display area
+        Image img = icon.getImage();
+        Image newImg = img.getScaledInstance(top.albumArt.getWidth(), top.albumArt.getHeight(), Image.SCALE_SMOOTH);
+        ImageIcon scaledIcon = new ImageIcon(newImg);
+        top.albumArt.setIcon(scaledIcon);
+        // Clear any text when showing artwork
+        top.albumArt.setText("");
+      } catch (Exception e) {
+        System.out.println("Error loading artwork: " + e.getMessage());
+        // If there's an error loading the artwork, use a default icon
+        top.albumArt.setIcon(null);
+        top.albumArt.setText("ARTWORK");
+        top.albumArt.setHorizontalTextPosition(SwingConstants.CENTER);
+        top.albumArt.setVerticalTextPosition(SwingConstants.CENTER);
+      }
+    } else {
+      // If no artwork is found, clear the icon and show default text
+      top.albumArt.setIcon(null);
+      top.albumArt.setText("NO ARTWORK");
+      top.albumArt.setHorizontalTextPosition(SwingConstants.CENTER);
+      top.albumArt.setVerticalTextPosition(SwingConstants.CENTER);
+    }
+  }
+
   private void playSong() {
     // Check if a song is selected, if not and playlist is not empty, select the first song
     if (playlist.getPlaylist().size() > 0 && playlistPanel.list.getSelectedIndex() == -1) {
@@ -150,6 +182,9 @@ public class MainWindow extends JFrame {
     try {
       Song s = playlist.getCurrent();
       top.songTitle.setText(s.getTitle());
+
+      // Set the artwork for the current song
+      setArtworkForCurrentSong(s);
 
       AudioInputStream stream = AudioSystem.getAudioInputStream(s.getFile());
       audio.play(stream);
