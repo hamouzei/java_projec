@@ -23,14 +23,24 @@ public class PlaylistManager {
   }
 
   public Song next() {
-    if (!repeat) {
-      currentIndex = shuffle ? new Random().nextInt(playlist.size()) : (currentIndex + 1) % playlist.size();
+    if (shuffle) {
+      // If shuffle is enabled, pick a random song
+      currentIndex = new Random().nextInt(playlist.size());
+    } else {
+      // If shuffle is not enabled, move to next song in sequence
+      currentIndex = (currentIndex + 1) % playlist.size();
     }
     return getCurrent();
   }
 
   public Song previous() {
-    currentIndex = (currentIndex == 0) ? playlist.size() - 1 : currentIndex - 1;
+    if (shuffle) {
+      // If shuffle is enabled, pick a random song
+      currentIndex = new Random().nextInt(playlist.size());
+    } else {
+      // If shuffle is not enabled, move to previous song in sequence
+      currentIndex = (currentIndex == 0) ? playlist.size() - 1 : currentIndex - 1;
+    }
     return getCurrent();
   }
 
